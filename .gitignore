@@ -1,0 +1,8 @@
+.terraform/
+.tools/
+*.tfstate*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash*.log
+.DS_Store

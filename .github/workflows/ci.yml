@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - cli: terraform
+            archive: https://releases.hashicorp.com/terraform/1.13.5/terraform_1.13.5_linux_amd64.zip
+            sha256: 0dbe3fcc268eb670801af6a6456799d1ae26e72e73797f6c6167e18aafd1fd9a
+          - cli: tofu
+            archive: https://github.com/opentofu/opentofu/releases/download/v1.11.4/tofu_1.11.4_linux_amd64.zip
+            sha256: f3907e96b5a9f2fce311078ca273bcdf1e13980dac150b2549932c26b515c61b
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Verify and install CLI
+        working-directory: ${{ runner.temp }}
+        env:
+          URL: ${{ matrix.archive }}
+          SHA256: ${{ matrix.sha256 }}
+          CLI: ${{ matrix.cli }}
+        run: |
+          curl -fsSL --retry 3 "$URL" -o cli.zip
+          echo "$SHA256  cli.zip" | sha256sum --check
+          unzip cli.zip "$CLI"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: make test demo TF=${{ matrix.cli }}
