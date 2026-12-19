@@ -6,11 +6,14 @@ Plan IPv4 subnets for a VPC with Terraform or OpenTofu. Each tier and zone has a
 
 ## Try it locally
 
+Choose one CLI. CI verifies both Terraform 1.13.5 and OpenTofu 1.11.4.
+
 ```sh
-make demo             # plan nine subnets across three zones
-make test             # format, validate and run plan-only tests
-make test demo TF=tofu
+make test demo TF=tofu       # OpenTofu
+make test demo               # Terraform
 ```
+
+Use `make demo` to print the nine CIDRs or `make test` to check formatting, validate the module and run the plan-only tests. Set `TF=tofu` on either command for OpenTofu.
 
 The [regional example](examples/regional/main.tf) uses a local module. All calculations run offline without providers, state backends or cloud credentials.
 
